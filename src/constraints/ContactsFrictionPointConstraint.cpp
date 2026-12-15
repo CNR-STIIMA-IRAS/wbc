@@ -1,5 +1,8 @@
 #include "ContactsFrictionPointConstraint.hpp"
 
+#include <cmath>
+#include <Eigen/Geometry>
+
 namespace wbc {
 
 void ContactsFrictionPointConstraint::update(RobotModelPtr robot_model){
@@ -29,14 +32,30 @@ void ContactsFrictionPointConstraint::update(RobotModelPtr robot_model){
     for(uint i = 0; i < contacts.size(); i++){
 
         if(contacts[i].active){
-            double mu=contacts[i].mu;
+            double mu = contacts[i].mu;
 
-            // We assume that contact surface normal is always world_z, TODO: Make this dynamically (re-)configurable
-            Eigen::MatrixXd a(row_skip,col_skip);
-            a << 1,0,-mu,
-                 0,1,-mu,
-                 1,0, mu,
-                 0,1, mu;
+            // Align linear friction pyramid with each contact's world-frame surface normal.
+            Eigen::Vector3d n = contacts[i].normal;
+            const double n_norm = n.norm();
+            if(!n.allFinite() || n_norm < 1e-6){
+                n = Eigen::Vector3d::UnitZ();
+            } else {
+                n /= n_norm;
+                if(n.z() < 0.0){
+                    n = -n;
+                }
+            }
+            // Deterministic right-handed basis (t1, t2, n) reducing identically to (ex, ey, ez) when n == UnitZ.
+            const Eigen::Vector3d ref = (std::abs(n.x()) < 0.9) ? Eigen::Vector3d::UnitX() : Eigen::Vector3d::UnitY();
+            const Eigen::Vector3d t2 = n.cross(ref).normalized();
+            const Eigen::Vector3d t1 = t2.cross(n).normalized();
+
+            Eigen::Matrix<double, row_skip, col_skip> a;
+            a.row(0) = (t1 - mu * n).transpose();
+            a.row(1) = (t2 - mu * n).transpose();
+            a.row(2) = (t1 + mu * n).transpose();
+            a.row(3) = (t2 + mu * n).transpose();
+
             Eigen::VectorXd lb(row_skip), ub(row_skip);
             lb << -1e5,-1e5,0,0;
             ub << 0,0,1e5,1e5;

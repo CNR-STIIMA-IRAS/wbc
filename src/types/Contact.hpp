@@ -1,6 +1,7 @@
 #ifndef WBC_TYPES_CONTACT_HPP
 #define WBC_TYPES_CONTACT_HPP
 
+#include <Eigen/Core>
 #include <string>
 
 namespace wbc{ namespace types{
@@ -24,6 +25,7 @@ public:
     double mu;            /** Friction coeffcient*/
     double wx;            /** x-dimension of the contact surface (only for surface contacts)*/
     double wy;            /** y-dimension of the contact surface (only for surface contacts)*/
+    Eigen::Vector3d normal = Eigen::Vector3d::UnitZ(); /** Upward unit surface normal in world frame */
 };
 }
 }
