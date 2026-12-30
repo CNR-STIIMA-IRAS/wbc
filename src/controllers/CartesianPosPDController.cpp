@@ -1,4 +1,6 @@
 #include "CartesianPosPDController.hpp"
+#include <algorithm>
+#include <cmath>
 namespace wbc{
 
 CartesianPosPDController::CartesianPosPDController() :
@@ -126,10 +128,15 @@ void CartesianPosPDController::setWindup(const Eigen::VectorXd &windup){
 }
 
 void CartesianPosPDController::applySaturation(const Eigen::VectorXd& in, const Eigen::VectorXd& max, Eigen::VectorXd &out){
-    //Apply saturation. Scale all values according to the maximum output
+    // Apply saturation. Scale all values by the same factor, so that the direction of the output is preserved.
+    // Entries with zero output need no scaling; a non-positive limit means "no limit" on that entry.
     double eta = 1;
-    for(uint i = 0; i < in.size(); i++)
-        eta = std::min( eta, max(i)/fabs(in(i)) );
+    for(uint i = 0; i < in.size(); i++){
+        const double abs_in = std::fabs(in(i));
+        if(abs_in == 0.0 || !(max(i) > 0.0))
+            continue;
+        eta = std::min(eta, max(i)/abs_in);
+    }
     out = eta * in;
 }
 

@@ -208,10 +208,14 @@ const types::JointCommand& AccelerationSceneReducedTSID::solve(const Hierarchica
     auto qdd_out = Eigen::Map<Eigen::VectorXd>(solver_output.data(), nj);
     auto fext_out = Eigen::Map<Eigen::VectorXd>(solver_output.data()+nj, dim_contact*nc);
 
-    // computing torques from accelerations and forces (using last na equation from dynamic equations of motion)
+    // computing torques from accelerations and forces (using last na equation from dynamic equations of motion).
+    // Only active contacts exert forces, as in the dynamics and effort-limit constraints: the force variables of
+    // inactive contacts are unconstrained there and kept near zero only by the regularization, so they must not
+    // enter the torque.
     Eigen::VectorXd tau_out = robot_model->jointSpaceInertiaMatrix().bottomRows(na) * qdd_out;
     for(uint c = 0; c < nc; c++)
-        tau_out += -robot_model->spaceJacobian(contacts[c].frame_id).topRows(dim_contact).transpose().bottomRows(na) * fext_out.segment(c*dim_contact,dim_contact);
+        if(contacts[c].active)
+            tau_out += -robot_model->spaceJacobian(contacts[c].frame_id).topRows(dim_contact).transpose().bottomRows(na) * fext_out.segment(c*dim_contact,dim_contact);
     tau_out += robot_model->biasForces().bottomRows(na);
 
     for(uint i = 0; i < solver_output.size(); i++){

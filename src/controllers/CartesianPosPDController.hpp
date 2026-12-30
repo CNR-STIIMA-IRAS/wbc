@@ -87,7 +87,8 @@ public:
     void setFFGain(const Eigen::VectorXd &gain);
     /** Get feed forward gain*/
     const Eigen::VectorXd& ffGain(){return ff_gain;}
-    /** Set controller saturation. Size has to be the same dimension of the controller*/
+    /** Set controller saturation. Size has to be the same dimension of the controller. A non-positive entry
+     *  means no limit on that entry (default: infinity)*/
     void setMaxCtrlOutput(const Eigen::VectorXd &max_ctrl_out);
     /** Get controller saturation*/
     const Eigen::VectorXd& maxCtrlOutput(){return u_max;}
@@ -99,7 +100,7 @@ public:
     /**
      * @brief Apply Saturation on the control output. If one or more values of <in> are bigger than the
      *        Corrresponding entry of <max>, all values will be scaled down according to the biggest
-     *        ratio eta = in_i / max,i
+     *        ratio eta = in_i / max,i. Entries with in_i == 0 or max_i <= 0 (no limit) are skipped.
      * @param in Input vector. Size has to be same as max.
      * @param max Maximum allowed value for input vector. Size has to be same as in.
      * @param out Output vector. Will be resized if out.size() != in.size()
