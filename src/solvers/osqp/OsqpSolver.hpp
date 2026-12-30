@@ -31,6 +31,9 @@ namespace wbc {
 class OsqpSolver : public QPSolver{
 private:
     static QPSolverRegistry<OsqpSolver> reg;
+    /** True once a failed problem has been printed: only the first failure is dumped, a QP failing
+     *  every control tick would otherwise flood the log (tens of GB in a long run) */
+    bool qp_printed = false;
 public:
     OsqpSolver();
     ~OsqpSolver();

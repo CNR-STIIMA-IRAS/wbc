@@ -87,9 +87,7 @@ void QPOASESSolver::solve(const wbc::HierarchicalQP &hierarchical_qp, Eigen::Vec
     if(!sq_problem.isInitialised()){
         ret_val = sq_problem.init(H_ptr, g_ptr, A_ptr, lb_ptr, ub_ptr, lbA_ptr, ubA_ptr, actual_n_wsr, 0);
         if(ret_val != SUCCESSFUL_RETURN){
-            //options.print();
-            
-            qp.print();
+            if(!qp_printed){ qp.print(); qp_printed = true; }
             // The problem is left in a failed state: re-create it at the next call (cold start), otherwise
             // every following hotstart fails as well and the solver never recovers
             configured = false;
@@ -99,8 +97,7 @@ void QPOASESSolver::solve(const wbc::HierarchicalQP &hierarchical_qp, Eigen::Vec
     else{
         ret_val = sq_problem.hotstart(H_ptr, g_ptr, A_ptr, lb_ptr, ub_ptr, lbA_ptr, ubA_ptr, actual_n_wsr, 0);
         if(ret_val != SUCCESSFUL_RETURN){
-            //options.print();
-            qp.print();
+            if(!qp_printed){ qp.print(); qp_printed = true; }
             // The problem is left in a failed state: re-create it at the next call (cold start), otherwise
             // every following hotstart fails as well and the solver never recovers
             configured = false;

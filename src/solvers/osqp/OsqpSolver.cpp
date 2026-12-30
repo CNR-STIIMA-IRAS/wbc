@@ -92,7 +92,7 @@ void OsqpSolver::solve(const HierarchicalQP& hierarchical_qp, Eigen::VectorXd& s
 
     OsqpEigen::ErrorExitFlag flag = solver.solveProblem();
     if(flag != OsqpEigen::ErrorExitFlag::NoError){
-        qp.print();
+        if(!qp_printed){ qp.print(); qp_printed = true; }
         throw std::runtime_error("Error solving QP: " + exitFlagToString(flag));
     }
     solver_output = solver.getSolution();
